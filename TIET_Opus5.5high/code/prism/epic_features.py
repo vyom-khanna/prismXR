@@ -90,6 +90,11 @@ class SlowFastEPIC:
             f, v, n = self._forward(x)
         return f.float().cpu().numpy(), v.cpu().numpy(), n.cpu().numpy()
 
+    def analyze_clip(self, frames):
+        """Return features and class probabilities for one window of BGR camera frames."""
+        features, verbs, nouns = self._run_batch([frames], bgr=False)
+        return features[0], verbs[0], nouns[0]
+
     def extract(self, video: str, short_side: int = 256, crop: int | None = None, sampling_rate: int = 1,
                 batch: int = 8, bgr: bool = True):
         # Defaults reproduce ActionFormer's released features best (tools/check_features.py):

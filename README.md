@@ -14,6 +14,78 @@ pip install -r requirements.txt
 ./run.sh <video.mp4> <out.json>      # or: bash run.sh <video.mp4> <out.json>
 ```
 
+## Live kitchen action preview
+
+From the repository root, use the `prism-live` Toolbox on the test laptop:
+
+```bash
+toolbox run --container prism-live env PRISM_PYTHON=/opt/prism-live-cpu/bin/python \
+  ./TIET_Opus5.5high/live.sh --camera 0
+```
+
+For another environment, install PyTorch for your device and `opencv-python` in a virtual environment, then
+run `./TIET_Opus5.5high/live.sh --camera 0` from that environment. Press **Q** or **Esc** to close the
+preview. For a timed replay or benchmark, pass `--video /path/to/clip.mp4 --no-preview --json`. Video
+replay runs at the source speed. Add `--seconds 20` to limit a run or `--device cpu` to test CPU inference.
+
+The preview loads the bundled EPIC SlowFast-R50 checkpoint once and shows its separate verb and noun scores
+for 32-frame windows. It samples at 30 Hz and schedules an update every 16 frames (about 0.53 s).
+If inference is busy when an update is due, the preview skips that window and keeps capturing. Inference
+time includes preprocessing and inference. Latency measures time from the last sample in the window to
+prediction publication and excludes camera sensor and display delays. The first prediction also needs about
+one second of footage. The live server runs the bundled action-density checkpoint on a short history of
+SlowFast features. Density, motion and brightness control whether labels are shown. The first plausible
+label appears immediately, and switching it requires agreement over two updates. The noun can stay blank
+until it settles. The laptop shows **No clear action** for
+idle footage. The existing Android app shows a dash when the server withholds a label. The full-video
+command above generates the submission-format action segments and highlights. Live preview and camera
+tests run locally and save no footage.
+
+### Android camera over Wi-Fi
+
+Start either launcher from the repository root on the laptop:
+
+```bash
+./prism-live cpu
+./prism-live gpu
+```
+
+Each command uses the corresponding Python environment in `prism-live` Toolbox, starts the laptop preview,
+and prints a new pairing address. With one Android device already authorized for ADB, it also installs the
+built debug APK and opens the app with the address filled in. Keep both devices on the same trusted Wi-Fi,
+grant camera access, and tap **Connect**. With no ADB connection, paste the complete address shown in the
+laptop preview or terminal, including the pairing code after the slash.
+Set `PRISM_ANDROID_SERIAL` to choose among multiple ADB devices, `PRISM_HOST` to select a different LAN
+address, or pass `--port 8765` to use a fixed port. **Disconnect** stops the stream, and **Q** or **Esc**
+closes the laptop preview. If the Wi-Fi blocks peer-to-peer connections, a phone hotspot is an alternative.
+
+Build the native CameraX app from `android/` with `./gradlew :app:assembleDebug`. This uses Android SDK 35
+and a JDK supported by Gradle 8.11.1, such as JDK 21. The built APK is at
+`android/app/build/outputs/apk/debug/app-debug.apk`.
+
+For an existing Python environment with PyTorch, desktop `opencv-python` and `websockets` 14–16,
+set `PRISM_PYTHON` to its interpreter before running a launcher. To start just the server manually:
+
+```bash
+./TIET_Opus5.5high/live.sh --listen 192.168.1.42
+```
+
+Replace the example IP with the laptop's Wi-Fi IP. The server accepts one phone per session. The app streams
+the phone camera while it is open and displays the separate verb and noun scores computed by the laptop.
+
+The input defaults to a 256 px short side on CUDA and 160 px on CPU. At 160 px on a Ryzen 7 7840HS,
+the laptop webcam averaged 29.99 capture FPS and produced 34 updates in 20 seconds with 2 skips.
+Its median / p95 publication latency was 488 / 548 ms. The 30 FPS dish-rinsing replay measured 413 ms median
+inference at 160 px on CPU and 1,080 ms at 256 px. At 256 px the RTX 4060 Laptop measured 271 ms median
+inference and 301 ms median publication latency in the warmed benchmark. The GPU launcher now uses
+128 px CPU inference while it compiles CUDA kernels for the incoming video size.
+
+The test laptop's GPU Toolbox uses the SlowFast features and heads exported to ONNX and tinygrad on CUDA. A Python
+environment with CUDA-enabled PyTorch can also run `PRISM_PYTHON=/path/to/python ./prism-live gpu`.
+These are laptop-side timings. The phone camera, encoding, Wi-Fi, and result rendering add their own latency.
+Sample footage from [60BASE](https://huggingface.co/datasets/60base/korea-household-egocentric-samples)
+was used for internal evaluation.
+
 ## Video (5 min): architecture, how it works, results
 
 [![Watch the video](demo/thumbnail.png)](demo/TIET_Opus5.5high_video.mp4)
