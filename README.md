@@ -27,6 +27,19 @@ where the system can be used.
 Local score on all 187 manifest videos (our re-implementation of the metrics): **weighted total 40.3**
 (pair mAP 23.0 · coverage 42.1 · highlight F1 31.6 · label accuracy 98.0).
 
+## Interactive demo portal
+
+```bash
+python demo/portal/portal.py                 # opens http://127.0.0.1:8765/ with the built-in samples
+python demo/portal/portal.py my_video.mp4    # or any video
+```
+
+Run it with the pipeline's Python environment. It runs the real v10 pipeline on the video with a live log, then
+replays every decision on a timeline: CLIP votes per frame, detections, LaViLa re-checks, pairing, the density
+curve, greedy window picks against the 15 % budget, local search and widening. It ends with a playable
+highlight reel. Controls: Space pauses, ← → change step, R jumps to the reel, Esc goes home. The stored traces in
+`demo/portal/traces/` allow an instant replay without a GPU.
+
 ## Architecture (v10)
 
 One command per video: a CLIP router labels the video, then cooking videos go to the action branch and sports videos

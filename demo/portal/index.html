@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRISM Portal</title>
+<style>
+:root{
+  --bg:#05080e; --bg2:#0a0f18; --panel:#0d1420; --line:#1d2a3b; --line2:#2a3b52;
+  --text:#e6edf3; --muted:#8b9bb0; --dim:#56657a;
+  --cyan:#4cc9ff; --violet:#a78bfa; --orange:#ff8b3d; --gold:#ffd166; --green:#3fdc8a; --red:#ff5d6c;
+  --mono:"Cascadia Code","JetBrains Mono",Consolas,monospace;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden}
+body{background:radial-gradient(1200px 600px at 70% -10%,#0f2236 0%,transparent 60%),radial-gradient(900px 500px at -10% 110%,#2a1406 0%,transparent 55%),var(--bg)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:var(--mono)}
+/* ---------- header ---------- */
+header{height:58px;display:flex;align-items:center;gap:18px;padding:0 22px;border-bottom:1px solid var(--line);background:rgba(5,8,14,.75);backdrop-filter:blur(6px);position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.18em}
+.logo .gem{width:26px;height:26px;transform:rotate(45deg);border:2px solid var(--cyan);box-shadow:0 0 14px var(--cyan),inset 0 0 10px rgba(76,201,255,.5);position:relative}
+.logo .gem:after{content:"";position:absolute;inset:5px;background:var(--orange);box-shadow:0 0 12px var(--orange)}
+.logo small{font-weight:400;letter-spacing:.08em;color:var(--muted);font-size:13px}
+#steps{flex:1;display:flex;gap:6px;justify-content:center;overflow:hidden}
+#steps button{font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);color:var(--dim);white-space:nowrap}
+#steps button.done{color:var(--muted);border-color:var(--line2)}
+#steps button.on{color:#001018;background:var(--cyan);border-color:var(--cyan);box-shadow:0 0 16px rgba(76,201,255,.6)}
+.team{font-size:12px;color:var(--muted);text-align:right;line-height:1.35}
+.team b{color:var(--text)}
+/* ---------- screens ---------- */
+.screen{position:absolute;inset:58px 0 0 0;display:none}
+.screen.show{display:block}
+/* landing */
+#home{display:none;place-items:center}
+#home.show{display:grid}
+.portal{position:absolute;left:50%;top:44%;width:820px;height:820px;transform:translate(-50%,-50%);pointer-events:none}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(76,201,255,.25)}
+.ring.r1{inset:120px;border:2px dashed rgba(76,201,255,.35);animation:spin 40s linear infinite}
+.ring.r2{inset:200px;border:1px solid rgba(255,139,61,.35);animation:spin 28s linear infinite reverse;border-top-color:var(--orange)}
+.ring.r3{inset:270px;background:conic-gradient(from 0deg,transparent 0 70%,rgba(76,201,255,.55) 85%,transparent 100%);animation:spin 6s linear infinite;-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+.ring.r4{inset:330px;border:1px solid rgba(255,209,102,.4);box-shadow:0 0 60px rgba(76,201,255,.25),inset 0 0 60px rgba(255,139,61,.2);animation:pulse 3s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{transform:scale(1.06);opacity:.6}}
+.hero{position:relative;text-align:center;z-index:2;animation:rise 1.2s ease-out both}
+@keyframes rise{from{opacity:0;transform:translateY(24px) scale(.96)}}
+.hero h1{font-size:76px;letter-spacing:.32em;font-weight:800;margin-left:.32em;background:linear-gradient(90deg,var(--cyan),#fff 45%,var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(76,201,255,.35))}
+.hero p{color:var(--muted);font-size:18px;margin-top:6px;letter-spacing:.06em}
+.cards{display:flex;gap:26px;justify-content:center;margin-top:56px;flex-wrap:wrap}
+.card{width:380px;background:linear-gradient(180deg,rgba(13,20,32,.92),rgba(8,12,20,.92));border:1px solid var(--line2);border-radius:16px;overflow:hidden;animation:rise .9s ease-out both;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(76,201,255,.25)}
+.card .th{height:200px;background:#000 center/cover;position:relative}
+.card .th:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(5,8,14,.9))}
+.card .meta{padding:14px 16px 16px}
+.card h3{font-size:18px;font-weight:600}
+.card .sub{color:var(--muted);font-size:13px;margin-top:2px}
+.card .row{display:flex;gap:10px;margin-top:14px}
+.btn{padding:10px 14px;border-radius:10px;border:1px solid var(--line2);font-size:14px;transition:.2s}
+.btn.primary{background:linear-gradient(90deg,#0aa3e8,var(--cyan));color:#001018;font-weight:700;border:0;box-shadow:0 0 18px rgba(76,201,255,.45)}
+.btn.primary:hover{box-shadow:0 0 28px rgba(76,201,255,.8)}
+.btn:hover{border-color:var(--cyan)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.foot{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:var(--dim);font-size:12px;letter-spacing:.05em}
+/* ---------- work layout ---------- */
+#work{display:none;grid-template-columns:1fr 430px;grid-template-rows:1fr 318px;gap:0}
+#work.show{display:grid}
+#stage{position:relative;overflow:hidden;border-right:1px solid var(--line)}
+#side{grid-row:1/3;grid-column:2;background:rgba(10,15,24,.85);padding:22px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+#tl{grid-column:1;position:relative;border-top:1px solid var(--line);background:rgba(6,10,16,.92)}
+#tl canvas{position:absolute;inset:0;width:100%;height:100%}
+.kicker{font-size:12px;letter-spacing:.2em;color:var(--cyan);text-transform:uppercase}
+#side h2{font-size:26px;line-height:1.15;font-weight:700}
+#side .exp{color:#c5d1df;font-size:15.5px;line-height:1.55}
+.facts{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(13,20,32,.7);font-size:13.5px}
+.fact b{font-family:var(--mono);color:var(--gold);font-weight:600;text-align:right}
+.ctl{margin-top:auto;display:flex;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.ctl button{width:42px;height:38px;border:1px solid var(--line2);border-radius:10px;font-size:16px}
+.ctl button:hover{border-color:var(--cyan)}
+.ctl .hint{font-size:11.5px;color:var(--dim);line-height:1.4;margin-left:6px}
+.prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--orange))}
+/* budget meter */
+#meter{position:absolute;right:448px;bottom:332px;width:360px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px;background:rgba(5,8,14,.85);display:none;z-index:3}
+#meter.show{display:block;animation:rise .4s both}
+#meter .top{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+#meter .top b{color:var(--gold);font-family:var(--mono)}
+#meter .bar{height:12px;margin-top:7px;border-radius:6px;background:#111b29;position:relative;overflow:hidden;border:1px solid var(--line2)}
+#meter .bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--orange),var(--gold));box-shadow:0 0 14px var(--orange);transition:width .25s}
+#meter .full{font-size:11px;color:var(--dim);margin-top:5px;display:flex;justify-content:space-between}
+/* stage components */
+.fill{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:26px}
+.vwrap{position:relative;max-width:100%;max-height:100%;aspect-ratio:16/9;height:100%;border-radius:14px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 0 40px rgba(0,0,0,.6);background:#000}
+.vwrap video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+.hud{position:absolute;pointer-events:none;font-family:var(--mono);font-size:13px;color:var(--cyan);text-shadow:0 0 8px rgba(76,201,255,.7)}
+.corners:before,.corners:after{content:"";position:absolute;width:36px;height:36px;border:2px solid var(--cyan);pointer-events:none}
+.corners:before{left:12px;top:12px;border-right:0;border-bottom:0}
+.corners:after{right:12px;bottom:12px;border-left:0;border-top:0}
+.scan{position:absolute;left:0;right:0;height:120px;top:-120px;background:linear-gradient(180deg,transparent,rgba(76,201,255,.18) 70%,rgba(76,201,255,.85) 98%,transparent);animation:scan 2.2s linear infinite;pointer-events:none;mix-blend-mode:screen}
+@keyframes scan{to{top:100%}}
+.grid-ov{position:absolute;inset:0;background-image:linear-gradient(rgba(76,201,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(76,201,255,.07) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line2);background:rgba(13,20,32,.85);font-family:var(--mono)}
+.chip.c{border-color:rgba(76,201,255,.5);color:var(--cyan)}
+.chip.v{border-color:rgba(167,139,250,.5);color:var(--violet)}
+.chip.o{border-color:rgba(255,139,61,.6);color:var(--orange)}
+.chip.g{border-color:rgba(255,209,102,.6);color:var(--gold)}
+/* router */
+.router{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;width:100%;height:100%;align-items:center}
+.fgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.ftile{position:relative;aspect-ratio:1;border-radius:6px;overflow:hidden;background:#0b1320;opacity:0;transform:scale(.85);transition:opacity .35s,transform .35s;border:1px solid var(--line)}
+.ftile.on{opacity:1;transform:none}
+.ftile.hot{border-color:var(--cyan);box-shadow:0 0 12px rgba(76,201,255,.8)}
+.ftile img{width:100%;height:100%;object-fit:cover;display:block}
+.ftile span{position:absolute;left:0;right:0;bottom:0;font-size:9.5px;font-family:var(--mono);padding:2px 3px;background:rgba(0,0,0,.72);color:#cfe9ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bars{display:flex;flex-direction:column;gap:5px}
+.brow{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:10px;font-size:13px}
+.brow .nm{color:var(--muted);text-align:right;font-family:var(--mono)}
+.brow .tr{height:14px;background:#0f1826;border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.brow .tr i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1b6fa0,var(--cyan))}
+.brow .vl{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.brow.win .nm{color:var(--gold);font-weight:700}
+.brow.win .tr i{background:linear-gradient(90deg,var(--orange),var(--gold));box-shadow:0 0 14px var(--orange)}
+.brow.win .vl{color:var(--gold)}
+.ttl{font-size:13px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;margin-bottom:10px}
+/* route */
+svg text{font-family:var(--sans)}
+/* lavila cards */
+.lcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;width:100%}
+.lcard{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(13,20,32,.9);opacity:0;transform:translateY(14px);transition:.5s}
+.lcard.on{opacity:1;transform:none}
+.lcard .im{aspect-ratio:16/9;background:#000 center/cover;position:relative}
+.lcard .im em{position:absolute;left:8px;top:8px;font-style:normal;font-family:var(--mono);font-size:11px;background:rgba(0,0,0,.7);padding:2px 6px;border-radius:5px;color:var(--cyan)}
+.lcard .bd{padding:9px 10px 10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mini{font-size:11.5px;font-family:var(--mono)}
+.mini div{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:center;margin-top:3px}
+.mini span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--muted)}
+.mini i{display:block;height:7px;border-radius:3px;width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.mini.vb i{background:var(--cyan)} .mini.nn i{background:var(--violet)}
+.mini div:first-child span{color:var(--text)}
+/* panels */
+.panel{border:1px solid var(--line2);border-radius:14px;background:rgba(10,15,24,.88);padding:18px 20px}
+.big{font-size:56px;font-weight:800;font-family:var(--mono);line-height:1}
+.big.c{color:var(--cyan);text-shadow:0 0 22px rgba(76,201,255,.5)} .big.v{color:var(--violet);text-shadow:0 0 22px rgba(167,139,250,.45)}
+.big.o{color:var(--orange);text-shadow:0 0 22px rgba(255,139,61,.5)} .big.g{color:var(--gold);text-shadow:0 0 22px rgba(255,209,102,.5)}
+.lbl{color:var(--muted);font-size:13px;margin-top:6px}
+.formula{font-family:var(--mono);font-size:14.5px;line-height:1.9;color:#cfe0f0}
+.formula .k{color:var(--orange)} .formula .m{color:var(--cyan)}
+.formula div{opacity:0;transform:translateX(-10px);transition:.5s}
+.formula div.on{opacity:1;transform:none}
+table.acts{width:100%;border-collapse:collapse;font-size:13.5px;font-family:var(--mono)}
+table.acts td{padding:6px 8px;border-bottom:1px solid var(--line)}
+table.acts tr{opacity:0;transition:.4s}
+table.acts tr.on{opacity:1}
+table.acts td.s{color:var(--gold);text-align:right}
+table.acts td.t{color:var(--muted)}
+.picks{display:flex;flex-direction:column;gap:9px;width:100%}
+.pick{display:grid;grid-template-columns:48px 130px 92px 1fr;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:rgba(13,20,32,.88);opacity:0;transform:translateY(10px);transition:.45s;font-size:13.5px}
+.pick.on{opacity:1;transform:none}
+.pick .n{font-family:var(--mono);color:var(--gold);font-weight:700;font-size:16px}
+.pick .w{font-family:var(--mono);color:var(--text)}
+.pick .g{font-family:var(--mono);color:var(--green)}
+.pick .lb{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12.5px}
+.steps3{display:flex;align-items:center;gap:18px;justify-content:center}
+.steps3 .panel{text-align:center;min-width:200px;opacity:.25;transition:.5s}
+.steps3 .panel.on{opacity:1}
+.arrow{font-size:30px;color:var(--dim)}
+.sig{display:grid;grid-template-columns:150px 120px 1fr;gap:14px;align-items:center;margin:7px 0}
+.sig .nm{font-size:14px;text-align:right}
+.sig .wb{height:10px;position:relative;background:#0f1826;border-radius:5px;border:1px solid var(--line)}
+.sig .wb i{position:absolute;top:0;bottom:0;border-radius:5px}
+.sig canvas{width:100%;height:40px;display:block}
+.sig .wv{font-family:var(--mono);font-size:11px;color:var(--muted);margin-top:3px;text-align:center}
+.ovl{position:absolute;left:18px;top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;pointer-events:none}
+.tag{font-family:var(--mono);font-size:14px;padding:6px 12px;border-radius:8px;background:rgba(0,0,0,.72);border:1px solid var(--line2)}
+.tag.hl{color:#1a0d00;background:var(--gold);border:0;font-weight:800;box-shadow:0 0 24px rgba(255,209,102,.7)}
+.live{position:absolute;left:18px;right:18px;bottom:18px;display:flex;gap:8px;flex-wrap:wrap;pointer-events:none}
+.live .chip{font-size:15px;padding:7px 14px;background:rgba(0,0,0,.75);animation:rise .3s both}
+.endcard{position:absolute;inset:0;display:none;place-items:center;background:rgba(5,8,14,.72);backdrop-filter:blur(3px)}
+.endcard.show{display:grid}
+/* live run console */
+.console{font-family:var(--mono);font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
+.console div{display:grid;grid-template-columns:52px 18px 1fr;gap:6px;animation:rise .3s both;color:#b8c7d8}
+.console div .t{color:var(--dim)}
+.console div .ok{color:var(--green)}
+.console div.cur .ok{color:var(--cyan);animation:pulse 1s infinite}
+.console div.err{color:var(--red)}
+.timer{font-family:var(--mono);font-size:44px;font-weight:700;color:var(--cyan);text-shadow:0 0 20px rgba(76,201,255,.5)}
+#json{position:absolute;inset:40px;z-index:9;display:none;background:rgba(5,8,14,.97);border:1px solid var(--line2);border-radius:14px;padding:18px;overflow:auto}
+#json.show{display:block}
+#json pre{font-family:var(--mono);font-size:12.5px;color:#cfe0f0;white-space:pre-wrap}
+#json button{position:sticky;top:0;float:right}
+.toast{position:absolute;left:50%;top:22px;transform:translateX(-50%);z-index:4;font-family:var(--mono);font-size:14px;padding:8px 16px;border-radius:999px;background:rgba(63,220,138,.12);border:1px solid var(--green);color:var(--green);animation:rise .4s both}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><div class="gem"></div><div>PRISM <small>ACTION-AWARE VIDEO SUMMARIZATION</small></div></div>
+  <nav id="steps"></nav>
+  <div class="team"><b>TIET_Opus5.5high</b> · v10<br>runs 100% locally · one GPU</div>
+</header>
+
+<section id="home" class="screen show">
+  <div class="portal"><div class="ring"></div><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="ring r4"></div></div>
+  <div class="hero">
+    <h1>PRISM</h1>
+    <p>Watch a first-person video &nbsp;·&nbsp; understand every action &nbsp;·&nbsp; keep the best 15 %</p>
+    <div class="cards" id="cards"></div>
+  </div>
+  <div class="foot">Samsung PRISM XR Hackathon 2026 · Track 04 · Thapar Institute of Engineering and Technology</div>
+</section>
+
+<section id="work" class="screen">
+  <div id="stage"></div>
+  <aside id="side"></aside>
+  <div id="tl"><canvas id="cv"></canvas></div>
+  <div id="meter"><div class="top"><span>HIGHLIGHT BUDGET</span><b id="mtxt">0.0 s</b></div><div class="bar"><i id="mbar"></i></div><div class="full"><span>0</span><span id="mcap">15 % of the video</span></div></div>
+  <div id="json"><button class="btn" onclick="$('#json').classList.remove('show')">Close ✕</button><pre></pre></div>
+</section>
+
+<script>
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = t - 60 * m; return `${m}:${s < 10 ? "0" : ""}${s.toFixed(1)}`; };
+const fmt0 = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t - 60 * m); return `${m}:${s < 10 ? "0" : ""}${s}`; };
+const C = { cyan: "#4cc9ff", violet: "#a78bfa", orange: "#ff8b3d", gold: "#ffd166", green: "#3fdc8a", text: "#e6edf3", muted: "#8b9bb0", dim: "#56657a", line: "#1d2a3b" };
+
+const S = { samples: [], k: null, tr: null, steps: [], i: 0, auto: true, t0: 0, paused: 0, imgs: [], es: null };
+const L = {};
+const video = el("video"); video.muted = true; video.playsInline = true; video.preload = "auto";
+
+/* ================= HOME ================= */
+async function home() {
+  stopAll();
+  $("#home").classList.add("show"); $("#work").classList.remove("show"); $("#steps").innerHTML = "";
+  S.samples = await (await fetch("/api/samples")).json();
+  const box = $("#cards"); box.innerHTML = "";
+  S.samples.forEach((s, i) => {
+    const c = el("div", "card"); c.style.animationDelay = (0.25 + i * 0.15) + "s";
+    c.innerHTML = `<div class="th" style="background-image:url(/api/thumb/${s.k})"></div>
+      <div class="meta"><h3>${s.id}</h3><div class="sub mono">${s.name} · ${fmt0(s.duration)}</div>
+      <div class="row"><button class="btn primary">▶ Analyze live</button>
+      <button class="btn" ${s.has_trace ? "" : "disabled"}>⟲ Instant replay</button></div></div>`;
+    const [b1, b2] = c.querySelectorAll("button");
+    b1.onclick = () => runLive(s.k); b2.onclick = () => openTrace(s.k);
+    box.appendChild(c);
+  });
+}
+
+function stopAll() {
+  if (S.es) { S.es.close(); S.es = null; }
+  cancelAnimationFrame(S.raf); video.pause(); S.reel = null; clearInterval(S.timer);
+}
+
+function workScreen() {
+  $("#home").classList.remove("show"); $("#work").classList.add("show");
+  $("#meter").classList.remove("show"); $("#json").classList.remove("show");
+}
+
+/* ================= LIVE RUN ================= */
+function runLive(k) {
+  stopAll(); workScreen(); S.k = k; S.tr = null; resetL();
+  const s = S.samples[k];
+  $("#steps").innerHTML = `<button class="on">● LIVE ANALYSIS</button><button>Replay of the decisions</button><button>Highlight reel</button>`;
+  const stage = $("#stage"); stage.innerHTML = "";
+  const f = el("div", "fill"); const w = el("div", "vwrap corners");
+  video.src = `/video/${k}`; video.currentTime = 0; video.loop = true; video.playbackRate = 4;
+  w.append(video, el("div", "grid-ov"), el("div", "scan"));
+  const hud = el("div", "hud", `ANALYZING · <span id="hudmsg">booting</span>`); hud.style.cssText = "left:24px;top:22px";
+  const hud2 = el("div", "hud", `${s.name}<br>${fmt(s.duration)}`); hud2.style.cssText = "right:24px;top:22px;text-align:right";
+  w.append(hud, hud2); f.appendChild(w); stage.appendChild(f);
+  video.play().catch(() => {});
+  const side = $("#side"); side.innerHTML = "";
+  side.append(el("div", "kicker", "Live · real pipeline · this GPU"), el("h2", "", "Running PRISM v10 on " + s.id),
+    el("div", "exp", "Every line below is reported by the real pipeline as it runs: the same code and weights as our submission, plus a recorder for the evidence."),
+    el("div", "timer", "0.0 s"), el("div", "console"));
+  const con = side.querySelector(".console"), timer = side.querySelector(".timer");
+  const t0 = performance.now();
+  S.timer = setInterval(() => timer.textContent = ((performance.now() - t0) / 1000).toFixed(1) + " s", 100);
+  drawLoop();
+  const add = (msg, cls = "") => {
+    con.querySelectorAll(".cur").forEach(d => d.classList.remove("cur"));
+    const d = el("div", cls + " cur", `<span class="t">${((performance.now() - t0) / 1000).toFixed(1)}s</span><span class="ok">${cls === "err" ? "✕" : "✓"}</span><span>${msg}</span>`);
+    con.appendChild(d); side.scrollTop = side.scrollHeight;
+    const hm = $("#hudmsg"); if (hm) hm.textContent = msg.split(":")[0].slice(0, 60);
+  };
+  const es = new EventSource(`/api/run/${k}`); S.es = es;
+  es.onmessage = async e => {
+    const m = JSON.parse(e.data);
+    if (m.kind === "stage") add(m.msg);
+    else if (m.kind === "label") add(`Label: <b style="color:var(--gold)">${m.name}</b> (${(m.score * 100).toFixed(1)} %) → ${m.branch === "action" ? "action branch" : "highlight branch"}`);
+    else if (m.kind === "info" && m.duration) add(`Video: ${m.width}×${m.height} · ${(+m.fps).toFixed(2)} fps · ${m.duration.toFixed(1)} s`);
+    else if (m.kind === "info" && m.feat_steps) add(`${m.feat_steps} feature steps (2304 numbers each)`);
+    else if (m.kind === "error") { add(m.msg, "err"); es.close(); clearInterval(S.timer); }
+    else if (m.kind === "done") {
+      es.close(); S.es = null; clearInterval(S.timer);
+      add(`<b style="color:var(--green)">Done · valid JSON · ${m.highlights} highlights · ${m.actions} actions · budget ${m.used.toFixed(1)} / ${m.cap.toFixed(1)} s</b>`);
+      con.querySelectorAll(".cur").forEach(d => d.classList.remove("cur"));
+      const t = el("div", "toast", "✓ ANALYSIS COMPLETE · now replaying how it decided"); $("#stage").appendChild(t);
+      setTimeout(() => openTrace(k), 2200);
+    }
+  };
+  es.onerror = () => { if (S.es) { add("connection lost", "err"); es.close(); S.es = null; clearInterval(S.timer); } };
+}
+
+/* ================= TRACE + WALKTHROUGH ================= */
+async function openTrace(k) {
+  stopAll(); workScreen(); S.k = k;
+  const tr = await (await fetch(`/api/trace/${k}`)).json(); S.tr = tr;
+  tr.dur = tr.duration; tr.H = tr.output.highlights.map(h => h.segment);
+  S.imgs = tr.strip.jpg.map(b => { const im = new Image(); im.src = "data:image/jpeg;base64," + b; return im; });
+  video.src = `/video/${k}`; video.loop = false; video.playbackRate = 1;
+  S.steps = tr.branch === "action" ? cookingSteps(tr) : sportsSteps(tr);
+  const nav = $("#steps"); nav.innerHTML = "";
+  S.steps.forEach((st, i) => { const b = el("button", "", st.nav); b.onclick = () => go(i); nav.appendChild(b); });
+  S.auto = true; go(0); drawLoop();
+}
+
+function resetL() {
+  Object.assign(L, { strip: 0, feat: 0, verb: 0, noun: 0, lav: 0, pairs: 0, dens: 0, sig: 0, imp: 0, peaks: 0, beam: null, wins: [], play: null, meter: null });
+}
+
+function go(i) {
+  i = clamp(i, 0, S.steps.length - 1); S.i = i;
+  video.pause(); S.reel = null; $("#json").classList.remove("show");
+  resetL();
+  for (let j = 0; j < i; j++) S.steps[j].tick && S.steps[j].tick(1, true);
+  const st = S.steps[i];
+  [...$("#steps").children].forEach((b, j) => { b.className = j === i ? "on" : j < i ? "done" : ""; });
+  $("#stage").innerHTML = ""; $("#meter").classList.toggle("show", !!st.meter);
+  side(st);
+  st.enter && st.enter($("#stage"));
+  S.t0 = performance.now(); S.paused = 0;
+}
+
+function side(st) {
+  const s = $("#side"); s.innerHTML = "";
+  s.append(el("div", "kicker", `Step ${S.i + 1} / ${S.steps.length} · ${st.kicker || ""}`), el("h2", "", st.title), el("div", "exp", st.text));
+  const f = el("div", "facts");
+  (st.facts || []).forEach(([a, b]) => f.appendChild(el("div", "fact", `<span>${a}</span><b>${b}</b>`)));
+  s.appendChild(f);
+  const p = el("div", "prog", "<i id='sprog'></i>"); s.appendChild(p);
+  const c = el("div", "ctl");
+  c.innerHTML = `<button title="previous (←)">⏮</button><button title="pause / play (space)" id="pp">${S.auto ? "⏸" : "▶"}</button><button title="next (→)">⏭</button><button title="highlight reel (R)">🎬</button><button title="home (Esc)">⌂</button><div class="hint">Space pause · ← → steps<br>R reel · Esc home</div>`;
+  const b = c.querySelectorAll("button");
+  b[0].onclick = () => go(S.i - 1); b[1].onclick = togglePause; b[2].onclick = () => go(S.i + 1);
+  b[3].onclick = () => go(S.steps.length - 1); b[4].onclick = home;
+  s.appendChild(c);
+}
+
+function togglePause() {
+  S.auto = !S.auto;
+  if (!S.auto) S.paused = performance.now(); else if (S.paused) { S.t0 += performance.now() - S.paused; S.paused = 0; }
+  const pp = $("#pp"); if (pp) pp.textContent = S.auto ? "⏸" : "▶";
+}
+
+function drawLoop() {
+  cancelAnimationFrame(S.raf);
+  const f = () => {
+    if (S.tr && S.steps.length) {
+      const st = S.steps[S.i];
+      const now = S.auto ? performance.now() : (S.paused || performance.now());
+      const p = S.fixedP != null ? S.fixedP : st.dur === Infinity ? 1 : clamp((now - S.t0) / (st.dur * 1000));
+      st.tick && st.tick(p, false);
+      const sp = $("#sprog"); if (sp) sp.style.width = (st.dur === Infinity ? 100 : p * 100) + "%";
+      if (p >= 1 && S.auto && st.dur !== Infinity && S.i < S.steps.length - 1) go(S.i + 1);
+      meter();
+    }
+    drawTimeline();
+    S.raf = requestAnimationFrame(f);
+  };
+  f();
+}
+
+function meter() {
+  const tr = S.tr; if (!tr || L.meter == null) return;
+  const cap = 0.15 * tr.dur;
+  $("#mbar").style.width = clamp(L.meter / cap) * 100 + "%";
+  $("#mtxt").textContent = `${L.meter.toFixed(1)} s / ${cap.toFixed(1)} s · ${(100 * L.meter / tr.dur).toFixed(2)} %`;
+  $("#mcap").textContent = `cap = 15 % of ${tr.dur.toFixed(1)} s`;
+}
+
+/* ================= TIMELINE CANVAS ================= */
+const cv = $("#cv"); const ctx = cv.getContext("2d");
+function lanes() {
+  const tr = S.tr;
+  if (!tr) return [];
+  if (tr.branch === "action") return [
+    ["Frames", 58, "strip"], ["SlowFast features", 16, "feat"], ["Verb detections", 32, "verb"], ["Noun detections", 32, "noun"],
+    ["Actions (pairs)", 54, "pairs"], ["Action density", 36, "dens"]];
+  return [["Frames", 58, "strip"], ["CLIP features", 16, "feat"], ["Motion", 30, "s_motion"], ["Scene change", 30, "s_change"],
+    ["'Exciting' prompt", 30, "s_prompt"], ["Importance", 58, "imp"]];
+}
+function drawTimeline() {
+  const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, r.width, r.height);
+  const tr = S.tr;
+  if (!tr) { ctx.fillStyle = C.dim; ctx.font = "14px Consolas, monospace"; ctx.textAlign = "center"; ctx.fillText("timeline of decisions appears when the analysis finishes", r.width / 2, r.height / 2); return; }
+  const gx = 150, pad = 22, W = r.width - gx - pad, dur = tr.dur;
+  const X = t => gx + clamp(t / dur) * W;
+  let y = 16; const ls = lanes(); const top = y;
+  ctx.font = "12px Segoe UI, sans-serif"; ctx.textBaseline = "middle";
+  const laneY = {};
+  for (const [name, h, key] of ls) {
+    laneY[key] = [y, h];
+    ctx.fillStyle = "rgba(255,255,255,0.025)"; ctx.fillRect(gx, y, W, h);
+    ctx.fillStyle = C.muted; ctx.textAlign = "right"; ctx.fillText(name, gx - 12, y + h / 2);
+    drawLane(key, X, y, h, W, gx, dur);
+    y += h + 7;
+  }
+  const bottom = y - 7;
+  // highlight windows overlay
+  for (const w of L.wins) {
+    const x0 = X(w.s), x1 = X(w.e), a = w.a == null ? 1 : w.a;
+    ctx.fillStyle = `rgba(255,209,102,${0.16 * a})`; ctx.fillRect(x0, top - 4, x1 - x0, bottom - top + 8);
+    ctx.strokeStyle = `rgba(255,209,102,${0.95 * a})`; ctx.lineWidth = w.hot ? 2.5 : 1.5; ctx.strokeRect(x0, top - 4, x1 - x0, bottom - top + 8);
+    if (w.hot) { ctx.shadowColor = C.gold; ctx.shadowBlur = 18; ctx.strokeRect(x0, top - 4, x1 - x0, bottom - top + 8); ctx.shadowBlur = 0; }
+    if (w.tag) { ctx.fillStyle = `rgba(255,209,102,${a})`; ctx.textAlign = "center"; ctx.font = "bold 11px Consolas, monospace"; ctx.fillText(w.tag, (x0 + x1) / 2, top - 9); ctx.font = "12px Segoe UI, sans-serif"; }
+  }
+  // scan beam
+  if (L.beam != null) {
+    const x = X(L.beam * dur);
+    const g = ctx.createLinearGradient(x - 60, 0, x, 0); g.addColorStop(0, "rgba(76,201,255,0)"); g.addColorStop(1, "rgba(76,201,255,0.35)");
+    ctx.fillStyle = g; ctx.fillRect(x - 60, top - 4, 60, bottom - top + 8);
+    ctx.strokeStyle = C.cyan; ctx.lineWidth = 2; ctx.shadowColor = C.cyan; ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.moveTo(x, top - 6); ctx.lineTo(x, bottom + 6); ctx.stroke(); ctx.shadowBlur = 0;
+  }
+  // playhead
+  if (L.play != null) {
+    const x = X(L.play); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.shadowColor = "#fff"; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.moveTo(x, top - 8); ctx.lineTo(x, bottom + 6); ctx.stroke(); ctx.shadowBlur = 0;
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.moveTo(x - 6, top - 12); ctx.lineTo(x + 6, top - 12); ctx.lineTo(x, top - 4); ctx.fill();
+  }
+  // axis
+  const step = dur > 600 ? 60 : dur > 240 ? 30 : dur > 90 ? 15 : dur > 40 ? 5 : 2;
+  ctx.fillStyle = C.dim; ctx.textAlign = "center"; ctx.font = "11px Consolas, monospace";
+  for (let t = 0; t <= dur; t += step) { const x = X(t); ctx.fillRect(x, bottom + 4, 1, 5); ctx.fillText(fmt0(t), x, bottom + 17); }
+}
+
+function curve(vals, X, ts, y, h, reveal, color, fill, dur) {
+  if (!vals || !vals.length || reveal <= 0) return;
+  let mn = Infinity, mx = -Infinity; for (const v of vals) { mn = Math.min(mn, v); mx = Math.max(mx, v); }
+  const Y = v => y + h - 2 - (h - 4) * (v - mn) / Math.max(mx - mn, 1e-9);
+  const tmax = reveal * dur;
+  ctx.beginPath(); let started = false, lastX = 0;
+  for (let i = 0; i < vals.length; i++) {
+    if (ts[i] > tmax) break;
+    const x = X(ts[i]), yy = Y(vals[i]);
+    if (!started) { ctx.moveTo(x, yy); started = true; } else ctx.lineTo(x, yy); lastX = x;
+  }
+  if (!started) return;
+  ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
+  if (fill) { ctx.lineTo(lastX, y + h); ctx.lineTo(X(ts[0]), y + h); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
+}
+
+function drawLane(key, X, y, h, W, gx, dur) {
+  const tr = S.tr, c = tr.cooking, s = tr.sports;
+  if (key === "strip") {
+    const n = S.imgs.length, cw = W / n;
+    for (let i = 0; i < n; i++) {
+      if (i / n >= L.strip) break;
+      const im = S.imgs[i]; if (!im.complete || !im.naturalWidth) continue;
+      const ar = im.naturalWidth / im.naturalHeight, sw = Math.min(im.naturalWidth, im.naturalHeight * cw / h);
+      ctx.drawImage(im, (im.naturalWidth - sw) / 2, 0, sw, im.naturalHeight, gx + i * cw, y, cw - 1, h);
+    }
+    return;
+  }
+  if (key === "feat") {
+    const rgb = (c || s).feat_rgb, ts = c ? c.feat_t : s.ts, n = rgb.length;
+    for (let i = 0; i < n; i++) {
+      if (ts[i] > L.feat * dur) break;
+      const [r, g, b] = rgb[i]; ctx.fillStyle = `rgb(${r},${g},${b})`;
+      const x0 = X(i ? (ts[i - 1] + ts[i]) / 2 : 0), x1 = X(i < n - 1 ? (ts[i] + ts[i + 1]) / 2 : dur);
+      ctx.fillRect(x0, y, Math.max(1, x1 - x0 + 0.5), h);
+    }
+    return;
+  }
+  if (key === "verb" || key === "noun") {
+    const d = key === "verb" ? c.verb_dets : c.noun_dets, rev = L[key] * dur;
+    const col = key === "verb" ? "76,201,255" : "167,139,250";
+    const mx = d.length ? d[0][2] : 1;
+    for (const [s0, e0, sc] of d) {
+      if (s0 > rev) continue;
+      ctx.fillStyle = `rgba(${col},${0.12 + 0.8 * Math.pow(sc / mx, 0.7)})`;
+      ctx.fillRect(X(s0), y + 3, Math.max(2, X(e0) - X(s0)), h - 6);
+    }
+    if (key === "verb" && L.lav > 0 && c.lavila_segs) {
+      const n = Math.floor(c.lavila_segs.length * L.lav);
+      ctx.fillStyle = C.gold;
+      for (let i = 0; i < n; i++) { const [a, b] = c.lavila_segs[i]; ctx.fillRect(X((a + b) / 2) - 1, y - 2, 2, 5); }
+    }
+    return;
+  }
+  if (key === "pairs") {
+    const P = c.coverage.pairs || []; const N = Math.floor(clamp(L.pairs) * 60);
+    // dots for all revealed pairs
+    for (let i = 0; i < Math.floor(clamp(L.pairs) * P.length); i++) {
+      const p = P[i]; ctx.fillStyle = `rgba(230,237,243,${0.15 + 0.7 * p.p})`;
+      ctx.beginPath(); ctx.arc(X(p.t), y + h - 6, 1.6 + 2 * p.p, 0, 7); ctx.fill();
+    }
+    // labels, laid out in 3 rows without overlap
+    ctx.font = "11px Consolas, monospace"; ctx.textAlign = "left";
+    const rows = [-1e9, -1e9, -1e9];
+    for (let i = 0; i < Math.min(N, P.length); i++) {
+      const p = P[i], x = X(p.t), wdt = ctx.measureText(p.label).width + 8;
+      const r = rows.findIndex(e => e < x - wdt / 2 - 3); if (r < 0) continue;
+      rows[r] = x + wdt / 2; const yy = y + 8 + r * 13;
+      ctx.fillStyle = "rgba(10,16,26,0.85)"; ctx.fillRect(x - wdt / 2, yy - 6, wdt, 12);
+      ctx.fillStyle = p.p > 0.5 ? C.text : C.muted; ctx.fillText(p.label, x - wdt / 2 + 4, yy);
+    }
+    ctx.font = "12px Segoe UI, sans-serif";
+    return;
+  }
+  if (key === "dens") { curve(c.density, X, c.density_t, y, h, L.dens, C.orange, "rgba(255,139,61,0.22)", dur); return; }
+  if (key.startsWith("s_")) {
+    const k = key.slice(2); curve(s.signals[k], X, s.ts, y, h, L.sig, k === "motion" ? C.cyan : k === "change" ? C.violet : C.green, null, dur); return;
+  }
+  if (key === "imp") {
+    curve(s.importance, X, s.ts, y, h, L.imp, C.orange, "rgba(255,139,61,0.25)", dur);
+    if (L.peaks > 0) {
+      const n = Math.ceil(s.peaks.length * L.peaks);
+      s.peaks.slice(0, n).forEach((pk, i) => {
+        const x = X((pk.seg[0] + pk.seg[1]) / 2); ctx.fillStyle = C.gold; ctx.beginPath(); ctx.moveTo(x, y + 2); ctx.lineTo(x - 6, y - 8); ctx.lineTo(x + 6, y - 8); ctx.fill();
+        ctx.font = "bold 11px Consolas"; ctx.textAlign = "center"; ctx.fillText("#" + (i + 1), x, y - 15); ctx.font = "12px Segoe UI";
+      });
+    }
+  }
+}
+
+/* ================= SHARED STEPS ================= */
+function watchStep(tr) {
+  return {
+    nav: "Input", kicker: "Input", title: "A first-person video comes in", dur: 6,
+    text: `The model's job: say <b>what kind of video</b> this is, list <b>what happened and when</b>, and pick highlights that use <b>at most 15 %</b> of the time.`,
+    facts: [["Video", tr.video_id], ["Length", fmt(tr.dur)], ["Resolution", `${tr.width}×${tr.height} @ ${(+tr.fps).toFixed(0)} fps`], ["Highlight budget", `${(0.15 * tr.dur).toFixed(1)} s (15 %)`]],
+    enter(stage) {
+      const f = el("div", "fill"), w = el("div", "vwrap corners");
+      video.currentTime = tr.dur * 0.1; video.playbackRate = 1; video.play().catch(() => {});
+      w.append(video); f.appendChild(w); stage.appendChild(f);
+    },
+    tick(p) { L.strip = ease(p * 1.3); },
+  };
+}
+
+function routerStep(tr) {
+  const R = tr.router, names = Object.keys(R.probs).sort((a, b) => R.probs[b] - R.probs[a]);
+  let tiles = [], rows = {};
+  return {
+    nav: "Router", kicker: "Router · CLIP ViT-L/14", title: "What kind of video is this?", dur: 9,
+    text: `CLIP looks at <b>32 evenly spaced frames</b> and compares each one with text prompts for <b>15 categories</b>, zero-shot. The votes are averaged. It routes by <b>content</b> and never reads the file name.`,
+    facts: [["Frames looked at", "32"], ["Categories", "15"], ["Answer", `${tr.label.name} · ${(tr.label.score * 100).toFixed(1)} %`]],
+    enter(stage) {
+      const f = el("div", "fill"), box = el("div", "router");
+      const left = el("div"); left.appendChild(el("div", "ttl", "32 frames → CLIP votes per frame"));
+      const g = el("div", "fgrid"); tiles = R.jpg.map((b, i) => {
+        const t = el("div", "ftile", `<img src="data:image/jpeg;base64,${b}"><span>${R.frame_top[i][0]} ${(R.frame_top[i][1] * 100).toFixed(0)}%</span>`);
+        g.appendChild(t); return t;
+      });
+      left.appendChild(g);
+      const right = el("div"); right.appendChild(el("div", "ttl", "Averaged class probability"));
+      const bars = el("div", "bars"); rows = {};
+      names.forEach(n => { const r = el("div", "brow", `<div class="nm">${n}</div><div class="tr"><i></i></div><div class="vl">0%</div>`); bars.appendChild(r); rows[n] = r; });
+      right.appendChild(bars); box.append(left, right); f.appendChild(box); stage.appendChild(f);
+    },
+    tick(p, instant) {
+      L.strip = 1; if (instant) return;
+      const k = Math.floor(clamp(p / 0.55) * tiles.length);
+      tiles.forEach((t, i) => { t.classList.toggle("on", i < k); t.classList.toggle("hot", i === k - 1); });
+      const q = ease((p - 0.25) / 0.6);
+      names.forEach(n => { const v = R.probs[n] * q; rows[n].querySelector("i").style.width = (v * 100) + "%"; rows[n].querySelector(".vl").textContent = (v * 100).toFixed(1) + "%"; });
+      if (p > 0.85) rows[names[0]].classList.add("win");
+    },
+  };
+}
+
+function routeStep(tr) {
+  const act = tr.branch === "action";
+  return {
+    nav: "Route", kicker: "Route, then specialise", title: act ? "Cooking → the action branch" : `${tr.label.name} → the highlight branch`, dur: 5,
+    text: act ? "Kitchen videos are about <b>actions</b>: the action branch finds every verb–noun action and picks highlights that cover as many <b>different</b> actions as possible."
+      : "Sports videos have no action labels, so the highlight branch scores <b>how exciting every moment is</b> and keeps the peaks.",
+    facts: [["Label", tr.label.name], ["Confidence", (tr.label.score * 100).toFixed(1) + " %"], ["Branch", act ? "Action (EPIC-style)" : "Highlight (FPVSum-style)"]],
+    enter(stage) {
+      const on = C.gold, off = "#2a3b52";
+      const a = act ? on : off, b = act ? off : on;
+      stage.innerHTML = `<div class="fill"><svg viewBox="0 0 1000 420" style="width:100%;max-width:1100px">
+        <defs><filter id="gl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <style>.bx{fill:#0d1420;stroke-width:2}.t{fill:#e6edf3;font-size:20px;text-anchor:middle}.s{fill:#8b9bb0;font-size:14px;text-anchor:middle}
+        .flow{stroke-dasharray:10 8;animation:dash 1s linear infinite}@keyframes dash{to{stroke-dashoffset:-36}}</style>
+        <rect class="bx" x="20" y="170" width="150" height="80" rx="12" stroke="#3fdc8a"/><text class="t" x="95" y="215">Video</text>
+        <rect class="bx" x="230" y="160" width="190" height="100" rx="12" stroke="#4cc9ff"/><text class="t" x="325" y="203">CLIP router</text><text class="s" x="325" y="228">${tr.label.name} · ${(tr.label.score * 100).toFixed(0)}%</text>
+        <path d="M170 210 H230" stroke="${on}" stroke-width="3" class="flow" filter="url(#gl)"/>
+        <path d="M420 200 C480 200 480 95 540 95" stroke="${a}" stroke-width="${act ? 4 : 2}" fill="none" ${act ? 'class="flow" filter="url(#gl)"' : ""}/>
+        <path d="M420 220 C480 220 480 325 540 325" stroke="${b}" stroke-width="${act ? 2 : 4}" fill="none" ${act ? "" : 'class="flow" filter="url(#gl)"'}/>
+        <rect class="bx" x="540" y="45" width="250" height="100" rx="12" stroke="${a}" ${act ? 'filter="url(#gl)"' : 'opacity=".45"'}/><text class="t" x="665" y="88">Action branch</text><text class="s" x="665" y="113">cooking · verbs + nouns</text>
+        <rect class="bx" x="540" y="275" width="250" height="100" rx="12" stroke="${b}" ${act ? 'opacity=".45"' : 'filter="url(#gl)"'}/><text class="t" x="665" y="318">Highlight branch</text><text class="s" x="665" y="343">sports · excitement</text>
+        <path d="M790 95 C840 95 840 200 870 205" stroke="${a}" stroke-width="2" fill="none" opacity="${act ? 1 : .3}"/>
+        <path d="M790 325 C840 325 840 220 870 215" stroke="${b}" stroke-width="2" fill="none" opacity="${act ? .3 : 1}"/>
+        <rect class="bx" x="870" y="170" width="120" height="80" rx="12" stroke="#3fdc8a"/><text class="t" x="930" y="207">out.json</text><text class="s" x="930" y="230">validated</text>
+      </svg></div>`;
+    },
+    tick() { L.strip = 1; },
+  };
+}
+
+function winsFrom(list, tagged = true) { return list.map((w, i) => ({ s: w[0], e: w[1], a: 1, tag: tagged ? "#" + (i + 1) : null })); }
+function matchTo(from, to) { // for each 'to' window, the 'from' window it grew out of (max overlap / nearest)
+  return to.map(t => { let best = null, bv = -1e9; from.forEach(f => { const ov = Math.min(f[1], t[1]) - Math.max(f[0], t[0]) - 0.001 * Math.abs((f[0] + f[1]) - (t[0] + t[1])); if (ov > bv) { bv = ov; best = f; } }); return best || t; });
+}
+
+function reelStep(tr) {
+  const H = tr.H, acts = (tr.output.actions || []).slice(0, 400);
+  let tag, live, end, hlIdx = -1, lastKeys = "";
+  const used = H.reduce((a, h) => a + h[1] - h[0], 0);
+  const start = () => {
+    end.classList.remove("show"); S.reel = { i: 0 }; video.playbackRate = 1;
+    video.currentTime = H[0][0]; video.play().catch(() => {});
+  };
+  return {
+    nav: "🎬 Reel", kicker: "Result", title: "The highlight reel", dur: Infinity, meter: true,
+    text: `Only the chosen windows play, back to back: <b>${fmt(used)}</b> out of <b>${fmt(tr.dur)}</b> (${(100 * used / tr.dur).toFixed(2)} %). ` +
+      (tr.branch === "action" ? "The labels at the bottom are the model's own actions for that moment, live." : "Each window sits on a peak of the importance curve."),
+    facts: [["Label", `${tr.label.name} · ${(tr.label.score * 100).toFixed(1)} %`], ["Highlights", `${H.length} windows · ${used.toFixed(2)} s`],
+      ["Budget used", `${(100 * used / tr.dur).toFixed(2)} % of 15 %`], ...(tr.branch === "action" ? [["Actions output", `${tr.output.actions.length}`]] : []),
+      ["Output", tr.valid ? "✓ valid JSON" : "✕ invalid"], ["Analysis time", `${tr.total_sec} s on this laptop`]],
+    enter(stage) {
+      const f = el("div", "fill"), w = el("div", "vwrap corners");
+      w.append(video); tag = el("div", "ovl"); live = el("div", "live");
+      end = el("div", "endcard", `<div style="text-align:center"><div class="big g">${H.length} highlights · ${(100 * used / tr.dur).toFixed(1)} %</div>
+        <div class="lbl" style="font-size:16px;margin:12px 0 20px">${fmt(used)} of ${fmt(tr.dur)} · ${tr.label.name} · valid JSON</div>
+        <div class="row" style="display:flex;gap:12px;justify-content:center"><button class="btn primary" id="rp">⟲ Play reel again</button><button class="btn" id="rj">{ } out.json</button><button class="btn" id="rh">⌂ Samples</button></div></div>`);
+      w.append(tag, live, end); f.appendChild(w); stage.appendChild(f);
+      end.querySelector("#rp").onclick = start; end.querySelector("#rh").onclick = home;
+      end.querySelector("#rj").onclick = () => { const o = JSON.parse(JSON.stringify(tr.output)); const n = o.actions.length; o.actions = o.actions.slice(0, 12); if (n > 12) o.actions.push(`… ${n - 12} more actions`); $("#json pre").textContent = JSON.stringify(o, null, 1); $("#json").classList.add("show"); };
+      start();
+    },
+    tick(p, instant) {
+      L.strip = 1; L.feat = 1; L.verb = L.noun = 1; L.pairs = 1; L.dens = 1; L.sig = 1; L.imp = 1; L.peaks = 1;
+      L.meter = used;
+      if (instant) return;
+      const t = video.currentTime; L.play = t;
+      const R = S.reel;
+      if (R) {
+        if (t >= H[R.i][1] - 0.04 || video.ended) {
+          R.i++;
+          if (R.i >= H.length) { video.pause(); S.reel = null; end.classList.add("show"); }
+          else video.currentTime = H[R.i][0];
+        }
+      }
+      const cur = S.reel ? S.reel.i : -1;
+      L.wins = H.map((h, i) => ({ s: h[0], e: h[1], a: 1, tag: "#" + (i + 1), hot: i === cur }));
+      if (cur !== hlIdx) { hlIdx = cur; tag.innerHTML = cur >= 0 ? `<div class="tag hl">HIGHLIGHT ${cur + 1} / ${H.length}</div><div class="tag mono">${fmt(H[cur][0])} – ${fmt(H[cur][1])}</div><div class="tag">${tr.label.name} · ${(tr.label.score * 100).toFixed(0)}%</div>` : ""; }
+      if (tr.branch === "action" && S.reel) {
+        const seen = new Set(), now = [];
+        for (const a of acts) { if (a.segment[0] <= t && a.segment[1] >= t) { const k = a.verb + " " + a.noun; if (!seen.has(k)) { seen.add(k); now.push(k); if (now.length === 3) break; } } }
+        const keys = now.join("|"); if (keys !== lastKeys) { lastKeys = keys; live.innerHTML = now.map((k, i) => `<span class="chip ${i ? "c" : "g"}">${k}</span>`).join(""); }
+      }
+    },
+  };
+}
+
+/* ================= COOKING ================= */
+function cookingSteps(tr) {
+  const c = tr.cooking, cov = c.coverage, H = tr.H;
+  const greedy = cov.steps.map(s => s.seg), ls = cov.after_ls, fill = cov.after_fill;
+  const topBy = (d, k) => { const m = {}; d.forEach(([, , sc, n]) => m[n] = Math.max(m[n] || 0, sc)); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, k).map(x => x[0]); };
+  const outTop = []; { const seen = new Set(); for (const a of tr.output.actions) { const k = a.verb + " " + a.noun; if (!seen.has(k)) { seen.add(k); outTop.push(a); } if (outTop.length === 8) break; } }
+  const densSum = c.density.reduce((a, b) => a + b, 0);
+  const greedyDur = 2.5 + 1.4 * greedy.length;
+  return [watchStep(tr), routerStep(tr), routeStep(tr),
+  {
+    nav: "Features", kicker: "SlowFast-R50 · EPIC-KITCHENS", title: "Turning pixels into numbers", dur: 7,
+    text: `SlowFast watches 32-frame clips and writes a summary of <b>2304 numbers</b> every <b>0.53 s</b>. Everything after this step reads these numbers. The coloured strip is a picture of those features: similar colours mean similar moments.`,
+    facts: [["Feature steps", c.feat_steps], ["Numbers per step", "2304"], ["Step", "0.53 s (16 frames)"]],
+    enter(stage) {
+      const f = el("div", "fill"), w = el("div", "vwrap corners");
+      video.currentTime = 0; video.playbackRate = 8; video.play().catch(() => {});
+      const h = el("div", "hud", `SLOWFAST · step <span id="fs">0</span> / ${c.feat_steps}`); h.style.cssText = "left:24px;top:22px";
+      w.append(video, el("div", "grid-ov"), el("div", "scan"), h); f.appendChild(w); stage.appendChild(f);
+    },
+    tick(p, instant) { L.strip = 1; L.feat = ease(p * 1.1); if (instant) { L.beam = null; return; } L.beam = ease(p * 1.1); if (L.beam >= 1) L.beam = null; const fs = $("#fs"); if (fs) fs.textContent = Math.round(L.feat * c.feat_steps); },
+  },
+  {
+    nav: "Detect", kicker: "ActionFormer × 2", title: "Where does something happen?", dur: 7,
+    text: `Two ActionFormer detectors read the features. One finds <b>verbs</b> (97 classes), the other finds <b>nouns</b> (300 classes), each with a start and an end. They work separately, so <i>pour</i> and <i>milk</i> are not linked yet. Linking them is the hard part.`,
+    facts: [["Verb segments", c.n_verb_dets], ["Noun segments", c.n_noun_dets], ["Shown on the timeline", "top 160 each"]],
+    enter(stage) {
+      stage.innerHTML = `<div class="fill"><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;width:100%;max-width:1100px">
+        <div class="panel"><div class="big c">${c.n_verb_dets}</div><div class="lbl">verb segments · 97 classes</div><div class="ttl" style="margin-top:18px">most confident verbs</div><div class="chips">${topBy(c.verb_dets, 10).map(v => `<span class="chip c">${v}</span>`).join("")}</div></div>
+        <div class="panel"><div class="big v">${c.n_noun_dets}</div><div class="lbl">noun segments · 300 classes</div><div class="ttl" style="margin-top:18px">most confident nouns</div><div class="chips">${topBy(c.noun_dets, 10).map(v => `<span class="chip v">${v}</span>`).join("")}</div></div></div></div>`;
+    },
+    tick(p) { L.strip = L.feat = 1; L.verb = ease(p * 1.3); L.noun = ease(p * 1.3 - 0.15); },
+  },
+  {
+    nav: "Re-check", kicker: "Our segment classifier + LaViLa", title: "A second opinion on every segment", dur: 9,
+    text: `Our own <b>segment classifier</b> re-judges every verb segment, using the features inside it plus 2 s of context. Then <b>LaViLa</b>, a large video transformer, looks at <b>16 real frames</b> inside each of the top ${c.n_lavila} segments (gold ticks) and gives sharper verb and noun answers.`,
+    facts: [["Segments LaViLa re-checked", c.n_lavila], ["Frames per segment", "16"], ["Classifier heads", "verb · noun · 1931 pairs"]],
+    enter(stage) {
+      const f = el("div", "fill"), g = el("div", "lcards");
+      (c.lavila_cards || []).forEach((cd, i) => {
+        const v = cd.verbs.map(([n, p]) => `<div><span>${n}</span><i style="--w:${p * 100}%"></i></div>`).join("");
+        const nn = cd.nouns.map(([n, p]) => `<div><span>${n}</span><i style="--w:${p * 100}%"></i></div>`).join("");
+        const k = el("div", "lcard", `<div class="im" style="background-image:url(data:image/jpeg;base64,${cd.jpg})"><em>${fmt(cd.seg[0])} – ${fmt(cd.seg[1])}</em></div>
+          <div class="bd"><div class="mini vb">${v}</div><div class="mini nn">${nn}</div></div>`);
+        g.appendChild(k);
+        setTimeout(() => { k.classList.add("on"); setTimeout(() => k.querySelectorAll("i").forEach(x => x.style.width = x.style.getPropertyValue("--w")), 350); }, 300 + i * 650);
+      });
+      f.appendChild(g); stage.appendChild(f);
+    },
+    tick(p) { L.strip = L.feat = L.verb = L.noun = 1; L.lav = ease(p * 1.2); },
+  },
+  {
+    nav: "Pair", kicker: "Pairing · merge · context · ranking", title: "Joining verbs to nouns", dur: 9,
+    text: `Each verb segment collects noun evidence and keeps its 8 best verb–noun pairs. Duplicates are merged, nouns that usually appear together nearby raise each other's scores, and a cap-aware ranking keeps <b>${tr.output.actions.length}</b> varied actions.`,
+    facts: [["Actions output", tr.output.actions.length], ["Distinct pairs (selection set)", cov.n_pairs], ["Output cap", "2000"]],
+    enter(stage) {
+      const rows = outTop.map(a => `<tr><td>${a.verb} ${a.noun}</td><td class="t">${fmt(a.segment[0])} – ${fmt(a.segment[1])}</td><td class="s">${a.score.toFixed(3)}</td></tr>`).join("");
+      stage.innerHTML = `<div class="fill"><div style="display:grid;grid-template-columns:1.1fr 1fr;gap:24px;width:100%;max-width:1250px">
+        <div class="panel formula" id="fm">
+          <div>noun evidence = <span class="m">0.3</span>·noun detector + <span class="m">0.4</span>·segment classifier + <span class="m">0.3</span>·pair head</div>
+          <div>&nbsp;&nbsp;(LaViLa's noun replaces the classifier where it looked)</div>
+          <div>score = <span class="k">verb × noun<sup>0.75</sup></span> → top 8 pairs per segment</div>
+          <div>merge the same pair at tIoU ≥ 0.8 → <span class="k">noisy-or</span></div>
+          <div>noun context: score × (0.1 + ctx)<sup>0.15</sup>, 10 s decay</div>
+          <div>cap-aware: score / rank<sup>0.35</sup> → keep <span class="k">top 2000</span></div></div>
+        <div class="panel"><div class="ttl">top actions in this video</div><table class="acts">${rows}</table></div></div></div>`;
+    },
+    tick(p, instant) {
+      L.strip = L.feat = L.verb = L.noun = L.lav = 1; L.pairs = ease(p * 1.2);
+      if (instant) return;
+      document.querySelectorAll("#fm div").forEach((d, i) => d.classList.toggle("on", p > i * 0.1));
+      document.querySelectorAll("table.acts tr").forEach((d, i) => d.classList.toggle("on", p > 0.3 + i * 0.07));
+    },
+  },
+  {
+    nav: "Density", kicker: "Our action-density model", title: "Where are actions crowded?", dur: 6,
+    text: `A small temporal convolution network we trained predicts <b>how many actions start or end around each moment</b>, without caring which actions they are. Busy stretches get a bonus when highlights are chosen.`,
+    facts: [["Expected actions in the video", densSum.toFixed(0)], ["Resolution", "every 0.53 s"], ["Trained on", "EPIC-KITCHENS train split"]],
+    enter(stage) {
+      const pk = c.density.indexOf(Math.max(...c.density));
+      stage.innerHTML = `<div class="fill"><div class="panel" style="max-width:820px;text-align:center"><div class="big o">${densSum.toFixed(0)}</div>
+        <div class="lbl" style="font-size:16px">actions expected in ${fmt(tr.dur)} · busiest around <b style="color:var(--orange)">${fmt(c.density_t[pk])}</b></div>
+        <div class="exp" style="margin-top:18px;color:#c5d1df;line-height:1.6">The orange curve on the timeline. Coverage rewards <b>different</b> actions, so crowded stretches are where the highlights should go.</div></div></div>`;
+    },
+    tick(p) { L.strip = L.feat = L.verb = L.noun = L.lav = L.pairs = 1; L.dens = ease(p * 1.2); },
+  },
+  {
+    nav: "Pick 15 %", kicker: "Greedy budgeted max-coverage", title: "Spending the 15 % budget", dur: greedyDur, meter: true,
+    text: `Window by window, the greedy search picks the 4–5 s window that adds the most <b>new distinct</b> verb–noun pairs per second, plus the density bonus. Repeats of an action already covered earn nothing.`,
+    facts: [["Budget", `${(0.15 * tr.dur).toFixed(1)} s`], ["Windows picked", greedy.length], ["Expected distinct actions", cov.objective.greedy]],
+    enter(stage) {
+      const f = el("div", "fill"), box = el("div", "picks");
+      cov.steps.forEach((s, i) => box.appendChild(el("div", "pick", `<div class="n">#${i + 1}</div><div class="w">${fmt(s.seg[0])} – ${fmt(s.seg[1])}</div><div class="g">+${s.gain.toFixed(2)}</div><div class="lb">${s.new.join(" · ")}</div>`)));
+      box.appendChild(el("div", "lbl", `<span style="color:var(--green)">+x</span> = expected new distinct actions the window adds · labels = the strongest new pairs inside it`));
+      f.appendChild(box); stage.appendChild(f);
+    },
+    tick(p, instant) {
+      L.strip = L.feat = L.verb = L.noun = L.lav = L.pairs = L.dens = 1;
+      const n = greedy.length, t = p * greedyDur - 1.2;
+      const k = instant ? n : clamp(Math.floor(t / 1.4) + 1, 0, n);
+      L.wins = greedy.slice(0, k).map((w, i) => {
+        const a = instant ? 1 : clamp((t - i * 1.4) / 0.5);
+        return { s: w[0], e: w[1], a, tag: "#" + (i + 1), hot: !instant && i === k - 1 };
+      });
+      L.meter = greedy.slice(0, k).reduce((a, w) => a + w[1] - w[0], 0);
+      if (!instant) document.querySelectorAll(".pick").forEach((d, i) => d.classList.toggle("on", i < k));
+    },
+  },
+  {
+    nav: "Refine", kicker: "Local search + widen", title: "Polishing the windows", dur: 8, meter: true,
+    text: `A local search tries <b>moving, resizing and swapping</b> each window and keeps any change that raises the objective. Then every window <b>grows</b> into the leftover budget, up to 14.9 %, and the rules are enforced: no overlaps, each window at least 4 s.`,
+    facts: [["Greedy objective", cov.objective.greedy], ["After local search", cov.objective.local_search], ["Final (widened)", cov.objective.final], ["Budget used", `${tr.budget.used_sec} / ${tr.budget.cap_sec} s`]],
+    enter(stage) {
+      stage.innerHTML = `<div class="fill"><div class="steps3">
+        <div class="panel on" id="r1"><div class="big g">${cov.objective.greedy}</div><div class="lbl">greedy</div></div><div class="arrow">→</div>
+        <div class="panel" id="r2"><div class="big g">${cov.objective.local_search}</div><div class="lbl">local search</div></div><div class="arrow">→</div>
+        <div class="panel" id="r3"><div class="big g">${cov.objective.final}</div><div class="lbl">widened to ${(100 * tr.budget.used_sec / tr.dur).toFixed(2)} %</div></div></div>
+        </div><div style="position:absolute;bottom:26px;left:0;right:0;text-align:center" class="lbl">expected number of distinct verb–noun actions inside the highlights</div>`;
+    },
+    tick(p, instant) {
+      L.strip = L.feat = L.verb = L.noun = L.lav = L.pairs = L.dens = 1;
+      const q1 = instant ? 1 : ease((p - 0.1) / 0.35), q2 = instant ? 1 : ease((p - 0.55) / 0.35);
+      const lsS = ls.map(w => w), fin = H, src = matchTo(lsS, fin);
+      let wins;
+      if (q2 <= 0) wins = greedy.map((g, i) => ({ s: lerp(g[0], lsS[i][0], q1), e: lerp(g[1], lsS[i][1], q1), a: 1, tag: "#" + (i + 1) }));
+      else wins = fin.map((f, i) => ({ s: lerp(src[i][0], f[0], q2), e: lerp(src[i][1], f[1], q2), a: 1, tag: "#" + (i + 1) }));
+      L.wins = wins; L.meter = wins.reduce((a, w) => a + w.e - w.s, 0);
+      if (!instant) { const a = $("#r2"), b = $("#r3"); if (a) a.classList.toggle("on", p > 0.3); if (b) b.classList.toggle("on", p > 0.75); }
+    },
+  },
+  reelStep(tr)];
+}
+
+/* ================= SPORTS ================= */
+function sportsSteps(tr) {
+  const s = tr.sports, H = tr.H, peaks = s.peaks.map(p => p.seg);
+  const agg = { motion: ["Motion", ["motion", "motion_s5", "motion_s11", "motion_s21"]], change: ["Scene change", ["change", "change_s11"]],
+    prompt: ["CLIP 'exciting' prompt", ["prompt"]], center: ["Centre of the video", ["center"]], contrast: ["Contrast", ["contrast"]],
+    bright: ["Brightness", ["bright"]], local_unique: ["Uniqueness", ["local_unique"]] };
+  const W = Object.fromEntries(Object.entries(agg).map(([k, [, ks]]) => [k, ks.reduce((a, x) => a + (s.weights[x] || 0), 0)]));
+  const maxW = Math.max(...Object.values(W).map(Math.abs));
+  const pkDur = 3 + 1.6 * peaks.length;
+  let cvs = [];
+  return [watchStep(tr), routerStep(tr), routeStep(tr),
+  {
+    nav: "Frames", kicker: "2 frames per second → CLIP", title: "Looking at every moment", dur: 6,
+    text: `The highlight branch decodes the whole video at <b>2 frames per second</b> (${s.n_frames} frames) and turns each one into a CLIP embedding. The coloured strip is a picture of those embeddings: colour changes are scene changes.`,
+    facts: [["Frames", s.n_frames], ["Rate", "2 fps"], ["Embedding", "CLIP ViT-L/14, 768-d"]],
+    enter(stage) {
+      const f = el("div", "fill"), w = el("div", "vwrap corners");
+      video.currentTime = 0; video.playbackRate = 6; video.play().catch(() => {});
+      const h = el("div", "hud", `2 FPS · frame <span id="fs">0</span> / ${s.n_frames}`); h.style.cssText = "left:24px;top:22px";
+      w.append(video, el("div", "grid-ov"), el("div", "scan"), h); f.appendChild(w); stage.appendChild(f);
+    },
+    tick(p, instant) { L.strip = 1; L.feat = ease(p * 1.1); if (instant) { L.beam = null; return; } L.beam = L.feat < 1 ? L.feat : null; const fs = $("#fs"); if (fs) fs.textContent = Math.round(L.feat * s.n_frames); },
+  },
+  {
+    nav: "Signals", kicker: "Seven cheap signals", title: "What makes a moment exciting?", dur: 9,
+    text: `Every frame gets seven scores: motion, scene change, a CLIP prompt (<i>"a spectacular jump"</i> vs <i>"a boring static view"</i>), contrast, brightness, position in the video, and uniqueness. The weights come from a ridge regression fitted to human importance curves.`,
+    facts: [["Signals", "7 (11 with smoothing)"], ["Biggest weight", "motion (smoothed)"], ["Combiner", "ridge regression"]],
+    enter(stage) {
+      const f = el("div", "fill"), box = el("div", "panel"); box.style.cssText = "width:100%;max-width:1150px";
+      box.appendChild(el("div", "ttl", "signal · weight · curve over the video"));
+      cvs = [];
+      Object.entries(agg).forEach(([k, [nm]]) => {
+        const w = W[k], row = el("div", "sig");
+        const pos = w >= 0, wpc = Math.abs(w) / maxW * 50;
+        row.innerHTML = `<div class="nm">${nm}</div><div><div class="wb"><i style="${pos ? `left:50%;width:${wpc}%;background:var(--green)` : `right:50%;width:${wpc}%;background:var(--red)`}"></i></div><div class="wv">${w >= 0 ? "+" : ""}${w.toFixed(3)}</div></div><canvas></canvas>`;
+        box.appendChild(row); cvs.push([k, row.querySelector("canvas")]);
+      });
+      f.appendChild(box); stage.appendChild(f);
+    },
+    tick(p, instant) {
+      L.strip = L.feat = 1; L.sig = ease(p * 1.2);
+      if (instant) return;
+      cvs.forEach(([k, c], i) => {
+        const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+        if (c.width !== Math.round(r.width * d)) { c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); }
+        const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, r.width, r.height);
+        const v = s.signals[k]; let mn = Math.min(...v), mx = Math.max(...v);
+        const q = clamp(p * 1.4 - i * 0.06), n = Math.floor(v.length * q);
+        g.beginPath(); for (let j = 0; j < n; j++) { const x = j / (v.length - 1) * r.width, y = r.height - 3 - (r.height - 6) * (v[j] - mn) / Math.max(mx - mn, 1e-9); j ? g.lineTo(x, y) : g.moveTo(x, y); }
+        g.strokeStyle = W[k] >= 0 ? C.cyan : C.muted; g.lineWidth = 1.5; g.stroke();
+      });
+    },
+  },
+  {
+    nav: "Importance", kicker: "Weighted mix", title: "One importance curve", dur: 7,
+    text: `The signals are mixed with the 11 fitted weights into a single <b>importance</b> score per frame. The highest peaks are the candidate highlights.`,
+    facts: [["Peaks used", peaks.length], ["Window length", "4 s, then widened"], ["Top peak score", s.peaks.length ? s.peaks[0].score.toFixed(3) : "-"]],
+    enter(stage) {
+      const imgs = (s.peak_jpg || []).map((b, i) => `<div class="lcard on" style="max-width:420px"><div class="im" style="background-image:url(data:image/jpeg;base64,${b})"><em>peak #${i + 1} · ${fmt(s.peaks[i].seg[0])} – ${fmt(s.peaks[i].seg[1])}</em></div><div class="bd"><div class="mini">importance <b style="color:var(--gold)">${s.peaks[i].score.toFixed(3)}</b></div></div></div>`).join("");
+      stage.innerHTML = `<div class="fill" style="flex-direction:column;gap:22px"><div class="panel formula" style="text-align:center;font-size:16px">importance(t) = Σ <span class="k">w</span><sub>k</sub> · signal<sub>k</sub>(t) &nbsp;&nbsp;<span style="color:var(--muted)">(ridge, 11 weights)</span></div><div style="display:flex;gap:18px;justify-content:center;flex-wrap:wrap">${imgs}</div></div>`;
+      stage.querySelectorAll(".formula").forEach(x => x.querySelectorAll("div").forEach(d => d.classList.add("on")));
+    },
+    tick(p) { L.strip = L.feat = L.sig = 1; L.imp = ease(p * 1.3); L.peaks = clamp((p - 0.6) / 0.3); },
+  },
+  {
+    nav: "Pick 15 %", kicker: "Peaks → budget", title: "Spending the 15 % budget", dur: pkDur, meter: true,
+    text: `Peak windows of 4 s are taken from the highest down, without overlaps, until the budget is full. The windows then grow to use the leftover seconds, up to 14.9 %.`,
+    facts: [["Budget", `${(0.15 * tr.dur).toFixed(1)} s`], ["Peak windows", peaks.length], ["Final used", `${tr.budget.used_sec} s`]],
+    enter(stage) {
+      const f = el("div", "fill"), box = el("div", "picks"); box.style.maxWidth = "760px";
+      s.peaks.forEach((pk, i) => box.appendChild(el("div", "pick", `<div class="n">#${i + 1}</div><div class="w">${fmt(pk.seg[0])} – ${fmt(pk.seg[1])}</div><div class="g">${pk.score.toFixed(3)}</div><div class="lb">mean importance in the window</div>`)));
+      box.appendChild(el("div", "pick", `<div class="n">↔</div><div class="w">widen</div><div class="g">${tr.budget.used_sec}s</div><div class="lb">grow into the leftover budget · final ${H.length} windows</div>`));
+      f.appendChild(box); stage.appendChild(f);
+    },
+    tick(p, instant) {
+      L.strip = L.feat = L.sig = L.imp = L.peaks = 1;
+      const n = peaks.length, t = p * pkDur - 1;
+      const k = instant ? n : clamp(Math.floor(t / 1.6) + 1, 0, n);
+      const q = instant ? 1 : ease((t - n * 1.6) / 0.8), src = matchTo(peaks, H);
+      if (q <= 0) L.wins = peaks.slice(0, k).map((w, i) => ({ s: w[0], e: w[1], a: instant ? 1 : clamp((t - i * 1.6) / 0.5), tag: "#" + (i + 1), hot: i === k - 1 }));
+      else L.wins = H.map((h, i) => ({ s: lerp(src[i][0], h[0], q), e: lerp(src[i][1], h[1], q), a: 1, tag: "#" + (i + 1) }));
+      L.meter = L.wins.reduce((a, w) => a + w.e - w.s, 0);
+      if (!instant) document.querySelectorAll(".pick").forEach((d, i) => d.classList.toggle("on", i < k || (i === n && q > 0)));
+    },
+  },
+  reelStep(tr)];
+}
+
+/* ================= KEYS ================= */
+document.addEventListener("keydown", e => {
+  if (!$("#work").classList.contains("show") || !S.tr) { if (e.key === "Escape") home(); return; }
+  if (e.key === " ") { e.preventDefault(); togglePause(); }
+  else if (e.key === "ArrowRight") go(S.i + 1);
+  else if (e.key === "ArrowLeft") go(S.i - 1);
+  else if (e.key === "r" || e.key === "R") go(S.steps.length - 1);
+  else if (e.key === "Escape") home();
+});
+// QA / presenter deep link: #k=0&step=8&p=0.6  (opens a stored trace at a step, frozen at progress p)
+(async () => {
+  const h = new URLSearchParams(location.hash.slice(1));
+  if (h.has("k")) {
+    S.samples = await (await fetch("/api/samples")).json();
+    await openTrace(+h.get("k"));
+    if (h.has("p")) S.fixedP = +h.get("p");
+    go(+(h.get("step") || 0));
+  } else home();
+})();
+</script>
+</body>
+</html>
