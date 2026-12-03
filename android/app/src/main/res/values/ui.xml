@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="surface">#E8121E19</color>
+    <color name="ink">#F0F7EF</color>
+    <color name="secondary">#B0C4B5</color>
+    <color name="accent">#C8F778</color>
+    <color name="on_accent">#14251E</color>
+
+    <string name="app_name">PrismXR Live</string>
+    <string name="connect">Connect</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="address">Laptop pairing address</string>
+    <string name="invalid_address">Paste the address shown on the laptop, including the port.</string>
+    <string name="missing_pairing_code">Copy the pairing code after the slash as well.</string>
+    <string name="disconnected">Connect on the same Wi-Fi</string>
+    <string name="connecting">Connecting to laptop…</string>
+    <string name="waiting">Connected · Waiting for a prediction</string>
+    <string name="streaming">Streaming to laptop</string>
+    <string name="connection_failed">Connection failed · Check Wi-Fi and the address</string>
+    <string name="permission_required">Allow camera access to show a live preview.</string>
+    <string name="permission_action">Allow camera</string>
+    <string name="camera_error">Couldn’t start the camera</string>
+    <string name="try_camera">Retry camera</string>
+    <string name="verb">Verb</string>
+    <string name="noun">Noun</string>
+    <string name="no_prediction">—</string>
+    <string name="prediction">%1$s · %2$d%%</string>
+    <string name="timing">%1$d ms inference · %2$d ms laptop latency</string>
+    <string name="waiting_timing">Predictions appear when streaming starts</string>
+
+    <style name="Theme.Prism" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowBackground">#0C1511</item>
+    </style>
+</resources>

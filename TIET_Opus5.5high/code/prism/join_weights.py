@@ -7,6 +7,7 @@ import glob
 import hashlib
 import os
 import sys
+import tempfile
 
 from . import config as C
 
@@ -19,7 +20,7 @@ def _md5(path):
     return h.hexdigest()
 
 
-def main():
+def join_weights(only=None):
     W = C.WEIGHTS_DIR
     sums = {}
     mp = os.path.join(W, "MD5SUMS.txt")
@@ -29,25 +30,28 @@ def main():
             sums[os.path.normpath(name.strip().lstrip("*"))] = md5
     for first in sorted(glob.glob(os.path.join(W, "**", "*.part000"), recursive=True)):
         dst = first[: -len(".part000")]
+        if only is not None and dst != only:
+            continue
         if os.path.exists(dst):
             continue
         parts = sorted(glob.glob(glob.escape(dst) + ".part[0-9][0-9][0-9]"))
-        tmp = dst + ".joining"
-        with open(tmp, "wb") as out:
-            for p in parts:
-                with open(p, "rb") as f:
-                    while True:
-                        b = f.read(1 << 24)
-                        if not b:
-                            break
-                        out.write(b)
-        rel = os.path.normpath(os.path.relpath(dst, W))
-        if rel in sums and _md5(tmp) != sums[rel]:
-            os.remove(tmp)
-            sys.exit(f"weights: checksum mismatch after joining {rel}")
-        os.replace(tmp, dst)
+        with tempfile.NamedTemporaryFile(dir=os.path.dirname(dst), suffix=".joining", delete=False) as out:
+            tmp = out.name
+            try:
+                for p in parts:
+                    with open(p, "rb") as f:
+                        while b := f.read(1 << 24):
+                            out.write(b)
+                out.close()
+                rel = os.path.normpath(os.path.relpath(dst, W))
+                if rel in sums and _md5(tmp) != sums[rel]:
+                    raise RuntimeError(f"weights: checksum mismatch after joining {rel}")
+                os.replace(tmp, dst)
+            finally:
+                if os.path.exists(tmp):
+                    os.remove(tmp)
         print(f"weights: joined {rel} from {len(parts)} parts", file=sys.stderr)
 
 
 if __name__ == "__main__":
-    main()
+    join_weights()

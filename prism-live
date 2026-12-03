@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+case "${1:-}" in
+    cpu) device=cpu; prism_python=/opt/prism-live-cpu/bin/python ;;
+    gpu) device=cuda; prism_python=/opt/prism-live-gpu/bin/python ;;
+    *) echo "Usage: ./prism-live {cpu|gpu} [server options]" >&2; exit 2 ;;
+esac
+shift
+
+address_for() {
+    ip -o -4 addr show dev "$1" scope global | awk 'NR == 1 {split($4, address, "/"); print address[1]}'
+}
+
+host="${PRISM_HOST:-}"
+if [[ -z "$host" ]] && command -v ip >/dev/null; then
+    for wireless in /sys/class/net/*/wireless; do
+        [[ -d "$wireless" ]] || continue
+        interface="${wireless%/wireless}"
+        host="$(address_for "${interface##*/}")"
+        [[ -z "$host" ]] || break
+    done
+    if [[ -z "$host" ]]; then
+        interface="$(ip -4 route show default | awk 'NR == 1 {for (i = 1; i < NF; i++) if ($i == "dev") { print $(i+1); break }}')"
+        [[ -z "$interface" ]] || host="$(address_for "$interface")"
+    fi
+fi
+if [[ -z "$host" ]]; then
+    echo "No LAN address found. Set PRISM_HOST to the laptop's Wi-Fi IPv4 address." >&2
+    exit 1
+fi
+
+if [[ -n "${PRISM_PYTHON:-}" ]]; then
+    launch=(env "PRISM_PYTHON=$PRISM_PYTHON")
+else
+    launch=(toolbox run --container "${PRISM_TOOLBOX:-prism-live}" env "PRISM_PYTHON=$prism_python"
+        "PRISM_ADB=${PRISM_ADB:-}" "PRISM_ANDROID_SERIAL=${PRISM_ANDROID_SERIAL:-${ANDROID_SERIAL:-}}")
+fi
+apk="$root/android/app/build/outputs/apk/debug/app-debug.apk"
+exec "${launch[@]}" "$root/TIET_Opus5.5high/live.sh" --listen "$host" \
+    --port 0 --open-android "$apk" "$@" --device "$device"
